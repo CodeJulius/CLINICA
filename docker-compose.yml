@@ -1,0 +1,25 @@
+# Desde Docker, la API de tu PC se alcanza con host.docker.internal
+x-comun: &comun
+  build: .
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    API_URL: http://host.docker.internal:5001/
+    AJUSTES_FILE: ajustes_docker.json
+  extra_hosts:
+    - "host.docker.internal:host-gateway"
+  volumes:
+    - ./data:/app/data
+
+services:
+  web:
+    <<: *comun
+    ports:
+      - "8501:8501"
+
+  recordatorios:
+    <<: *comun
+    command: ["python", "-m", "src.recordatorios", "--loop"]
+    depends_on:
+      - web
